@@ -38,7 +38,7 @@ function show(s) {
       if(!confirm('Release this device slot? Your local planner will be kept.')) return;
       const current=engine;clearInterval(interval);clearTimeout(debounce);
       try {await current.releaseDevice();if(engine===current) disconnect();}
-      catch(error) {if(engine===current) show({kind:'error',message:error.message});}
+      catch(error) {if(engine===current) {current.stopped=false;interval=setInterval(run,10000);show({kind:'error',message:error.message});}}
     });
   }
 }

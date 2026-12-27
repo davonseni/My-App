@@ -86,3 +86,17 @@ test('REST adapter uses revision filter and supplied headers',async()=>{
  assert.equal(calls[0].options.headers.get('X-Test'),'session');
  assert.equal(JSON.parse(calls[0].options.body).revision,5);
 });
+test('release preserves planner and allows a replacement device',async()=>{
+ const store=new Store(),a=client(store,'a'),b=client(store,'b'),c=client(store,'c');
+ await a.run();await b.run();a.local.projects=['keep'];await a.run();
+ await a.engine.releaseDevice();await c.run();
+ assert.deepEqual(store.rows.get('user').devices,['b','c']);
+ assert.equal(c.status.at(-1).kind,'conflict');
+ c.engine.resolve('remote');await c.run();assert.deepEqual(c.local.projects,['keep']);
+});
+test('unrecognized planner fields survive independent edits',async()=>{
+ const store=new Store(),p=empty();p.extra={version:1};
+ const a=client(store,'a',p),b=client(store,'b',p);await a.run();await b.run();
+ a.local.extra.version=2;b.local.projects=['project'];await a.run();await b.run();await a.run();
+ assert.deepEqual(a.local.extra,{version:2});assert.deepEqual(a.local.projects,['project']);
+});

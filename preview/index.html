@@ -511,7 +511,7 @@ $('unlink').onclick=async()=>{syncHandle=null;setSyncBase(null);syncCandidate=nu
 $('syncKeepLocal').onclick=async()=>{try{await writeSync(packPlanner());syncCandidate=null;$('syncConflict').close()}catch(e){syncStatus('Could not write the sync file.')}};
 $('syncUseFile').onclick=()=>{if(!syncCandidate)return;state=syncCandidate.planner;setSyncBase(syncCandidate.raw);syncCandidate=null;rollover();save();render();selected=today();$('syncConflict').close();$('transferDialog').close();syncStatus('Linked: '+syncHandle.name+' · Updated from file');render()};
 if(!window.showOpenFilePicker||!window.showSaveFilePicker){$('linkExisting').hidden=true;$('linkNew').hidden=true;syncStatus('Automatic file sync is unavailable in this browser. Use backup transfer below.')}
-else if('indexedDB' in window){handleStore('get').then(h=>{if(h){syncHandle=h;$('unlink').hidden=false;syncStatus('Linked: '+h.name+' · Checking file');syncFile()}}).catch(()=>{})}
+else if('indexedDB' in window){const initialKey=key;handleStore('get').then(h=>{if(h&&key===initialKey){syncHandle=h;$('unlink').hidden=false;syncStatus('Linked: '+h.name+' · Checking file');syncFile()}}).catch(()=>{})}
 setInterval(()=>syncFile(),10000);window.addEventListener('focus',()=>syncFile());
 let stagedBackup=null;
 $('transfer').onclick=()=>$('transferDialog').showModal();
@@ -568,7 +568,7 @@ window.myDayBridge={
  },
  read:()=>JSON.parse(JSON.stringify(state)),
  canApply:()=>!view&&!document.querySelector('dialog[open]'),
- write:planner=>{state=planner;save();render()}
+ write:planner=>{localStorage.setItem(key,JSON.stringify(planner));state=planner;save();render()}
 };
 render();
 </script>
