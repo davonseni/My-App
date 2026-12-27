@@ -1,0 +1,13 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {mergePlanners} from '../src/planner-merge.mjs';
+const empty = () => ({week:'2026-12-21',contacts:{me:{name:'Me'},partner:{name:'Partner'}},projects:[],days:Array.from({length:7},()=>[]),archive:[]});
+const copy = x => JSON.parse(JSON.stringify(x));
+const item = id => ({id,time:'09:00',text:id});
+test('combines independent edits',()=>{const b=empty(),l=copy(b),r=copy(b);l.days[0].push(item('a'));r.days[1].push(item('b'));const m=mergePlanners(b,l,r);assert.equal(m.conflicts.length,0);assert.equal(m.planner.days[0][0].id,'a');assert.equal(m.planner.days[1][0].id,'b');assert.equal(b.days[0].length,0)});
+test('reports competing edits',()=>{const b=empty();b.days[0].push(item('a'));const l=copy(b),r=copy(b);l.days[0][0].text='left';r.days[0][0].text='right';const m=mergePlanners(b,l,r);assert.equal(m.planner,null);assert.equal(m.conflicts[0].path,'entries.a')});
+test('preserves archive moves',()=>{const b=empty();b.days[0].push(item('a'));const l=copy(b),r=copy(b);l.archive.push({...l.days[0].pop(),day:0});const m=mergePlanners(b,l,r);assert.equal(m.planner.archive[0].id,'a');assert.equal(m.planner.days[0].length,0)});
+test('reports deletion against an edit',()=>{const b=empty();b.days[0].push(item('a'));const l=copy(b),r=copy(b);l.days[0]=[];r.days[0][0].text='changed';assert.equal(mergePlanners(b,l,r).planner,null)});
+test('does not silently exceed daily capacity',()=>{const b=empty(),l=copy(b),r=copy(b);l.days[0]=Array.from({length:12},(_,i)=>item('a'+i));r.days[0].push(item('b'));assert.equal(mergePlanners(b,l,r).planner,null)});
+test('reports divergent week rollover',()=>{const b=empty(),l=copy(b),r=copy(b);l.week='2026-12-28';r.projects=['changed'];assert.equal(mergePlanners(b,l,r).planner,null)});
+test('rejects duplicate IDs',()=>{const b=empty();b.days[0]=[item('a'),item('a')];assert.throws(()=>mergePlanners(b,b,b),/duplicate/)});

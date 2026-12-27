@@ -1,0 +1,577 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#124d55">
+<title>My Day Sync Preview</title>
+<link rel="icon" href="./app-icon.svg" type="image/svg+xml">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="apple-touch-icon" href="./apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{
+ color-scheme:dark;--bg:#103f46;--paper:#15575d;--ink:#f1fbf8;--muted:#b7d9d5;
+ --line:#398087;--green:#91e0d0;--pale:#206b70;--orange:#d88d8b;--shadow:0 5px 18px #071f2638
+}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:
+ radial-gradient(ellipse at 100% 100%,#68353e 0%,transparent 47%),
+ radial-gradient(ellipse at 5% 0%,#197b7a 0%,transparent 52%),
+ linear-gradient(145deg,#124d55 0%,#10555a 48%,#302f3b 100%);
+ background-attachment:fixed;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;color:inherit;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid #9de8dc;outline-offset:3px}
+main{max-width:720px;margin:auto;padding:30px 24px max(40px,env(safe-area-inset-bottom))}
+.top{display:flex;align-items:center;justify-content:space-between;margin-bottom:27px}
+.brand{display:flex;align-items:center;gap:13px}
+.mark{width:48px;height:48px;background:linear-gradient(145deg,#229994,#673f4c);color:white;border-radius:18px;display:grid;place-items:center;box-shadow:var(--shadow)}
+.mark svg{width:28px;height:28px}
+.brand h1{font-size:30px;letter-spacing:-1.5px;margin:0;font-weight:760}
+.eyebrow{font-size:11px;font-weight:750;letter-spacing:1.7px;text-transform:uppercase;color:var(--muted)}
+.sectionlabel{margin:0 0 10px}
+svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.iconbtn{width:46px;height:46px;border:1px solid var(--line);border-radius:50%;display:grid;place-items:center;background:var(--paper)}
+.contactSection{margin-bottom:20px}
+.contacts{display:grid;grid-template-columns:1fr;gap:11px}
+.contact,.projectsButton{background:linear-gradient(115deg,#206d72,#174f59);border:1px solid #43898b;border-radius:28px;min-height:76px;padding:12px 17px;text-align:left;display:flex;align-items:center;gap:14px;box-shadow:var(--shadow);touch-action:pan-y;user-select:none}
+.contact.partner{background:linear-gradient(115deg,#25696d,#454650);border-color:#608487}
+.avatar,.projectIcon{display:grid;place-items:center;width:43px;height:43px;border-radius:50%;background:#2b797a;color:#d0f8ec;flex:none}
+.contact.partner .avatar{background:#6a535b;color:#f9dddd}
+.contact strong,.contact small{display:block;overflow-wrap:anywhere}
+.contact strong{font-size:18px;font-weight:720}
+.contact small{font-size:12px;color:var(--muted);margin-top:3px}
+.hint,.foot{font-size:12px;color:var(--muted);line-height:1.5}
+.hint{margin:10px 3px 20px}
+.projectsButton{width:100%;min-height:65px;margin:0 0 23px;font-size:17px;font-weight:720}
+.projectIcon{width:39px;height:39px}
+.chevron{margin-left:auto;color:var(--muted);width:17px;height:17px}
+.rule{border-top:1px solid #ffffff28;padding-top:20px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:0 0 22px}
+.day{border:1px solid var(--line);border-radius:22px;min-height:48px;padding:8px 2px;background:#185a61;text-align:center}
+.day span{display:block;font-size:13px;font-weight:700;color:var(--muted)}
+.day.active{background:#94ded1;border-color:#b9f3e5;box-shadow:var(--shadow)}
+.day.active span{color:#103e42}
+.heading{display:flex;justify-content:space-between;align-items:end;gap:10px;margin:0 0 14px}
+.heading h2{font-size:32px;line-height:1.1;letter-spacing:-1.5px;margin:0}
+.count{font-size:12px;color:var(--muted);white-space:nowrap;padding-bottom:4px}
+.entries{display:grid;gap:10px}
+.entry{position:relative;border-radius:24px;overflow:hidden;background:linear-gradient(to right,#26746e 50%,#854b50 50%)}
+.entrybody{display:flex;align-items:stretch;width:100%;min-height:65px;border:1px solid var(--line);border-radius:24px;background:#17565d;position:relative;transition:transform .18s ease;touch-action:pan-y;user-select:none;text-align:left}
+.timepart{width:95px;flex:none;display:flex;align-items:center;justify-content:center;gap:6px;color:#c5f3e5;background:#226a6e;font-weight:700;font-size:14px;border-right:1px solid var(--line);border-radius:23px 0 0 23px}
+.timepart svg{width:15px;height:15px}
+.textpart{flex:1;min-width:0;padding:16px 12px;display:flex;align-items:center;font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap}
+.grip{color:#9bc5c2;display:flex;align-items:center;padding-right:10px}
+.grip svg{width:15px}
+.empty{background:#124c53b0;border:1px dashed #4d888c;border-radius:24px;padding:25px 18px;text-align:center;color:var(--muted);font-size:14px}
+.add{margin-top:13px;width:100%;border:1px solid #8ad7c9;border-radius:26px;min-height:56px;color:#103e42;font-weight:750;display:flex;justify-content:center;align-items:center;gap:8px;background:#94ded1;box-shadow:var(--shadow)}
+.add:disabled{opacity:.5;cursor:default}
+.actions{display:flex;gap:9px;margin-top:12px;flex-wrap:wrap}
+.secondary,.primary,.danger{border-radius:22px;padding:11px 16px;font-size:14px;font-weight:680;display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:42px}
+.secondary{border:1px solid var(--line);background:#205e64;color:var(--ink)}
+.secondary svg{width:16px;height:16px}
+.primary{background:#94ded1;color:#103e42}
+.danger{background:#9c454c;color:white}
+.tools{margin-top:20px}
+.tools summary{display:inline-flex;align-items:center;gap:7px;list-style:none;border:1px solid var(--line);border-radius:18px;background:#18545b;color:var(--muted);padding:8px 13px;font-size:13px;font-weight:700;cursor:pointer}
+.tools summary::-webkit-details-marker{display:none}
+.tools summary svg{width:15px;height:15px}
+.tools[open] summary svg{transform:rotate(180deg)}
+dialog{border:1px solid var(--line);border-radius:27px;background:#164e56;color:var(--ink);width:min(420px,calc(100% - 28px));padding:23px;box-shadow:0 12px 48px #061d2880}
+dialog::backdrop{background:#071e28a0}
+dialog h2{margin:0 0 14px;letter-spacing:-.7px;font-size:24px}
+label{display:block;font-size:13px;font-weight:680;margin:12px 0 5px}
+input,select,textarea{width:100%;border:1px solid var(--line);border-radius:15px;background:#103e46;color:var(--ink);padding:12px}
+textarea{resize:vertical;min-height:75px}
+.dialogactions{display:flex;justify-content:flex-end;gap:8px;margin-top:18px}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#123d46;color:white;padding:11px 17px;border-radius:18px;box-shadow:var(--shadow);z-index:5;max-width:90vw;font-size:14px}
+[hidden]{display:none!important}
+.archiveitem,.projectRow{padding:10px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.archiveitem small{display:block;color:var(--muted)}
+.readonly{padding:10px 13px;border-radius:20px;background:var(--pale);font-size:13px;margin-bottom:16px}
+.projectRow{display:flex;align-items:center;gap:8px}
+.projectRow span{flex:1;min-width:0}
+#projectList{max-height:45vh;overflow:auto}
+.popupName{font-size:25px;font-weight:750;letter-spacing:-.7px;overflow-wrap:anywhere;text-align:left;padding:0}
+.popupPhone{font-size:17px;color:var(--green);overflow-wrap:anywhere}
+#contactPopup .dialogactions{flex-wrap:wrap}
+@media(max-width:480px){
+ main{padding:20px 15px max(30px,env(safe-area-inset-bottom))}
+ .top{margin-bottom:20px}.brand h1{font-size:27px}
+ .contact{min-height:70px;padding:11px 14px}.contact strong{font-size:17px}
+ .week{gap:4px}.day{min-height:44px;border-radius:18px}.day span{font-size:11px}
+ .timepart{width:81px;font-size:12px}.heading h2{font-size:28px}
+ .dialogactions{flex-wrap:wrap}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+main{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+.top{margin-bottom:32px}
+.contactSection{margin:0}
+.contacts{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;max-width:480px;margin:0 auto}
+.contact{aspect-ratio:1;min-height:0;max-height:245px;border-radius:27px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:14px;text-align:center;padding:15px}
+.contact .avatar{width:58px;height:58px}
+.contact .avatar svg{width:29px;height:29px}
+.contact strong{font-size:clamp(17px,4vw,23px);overflow-wrap:anywhere}
+.bottom{margin-top:auto;padding-top:26px}
+.bottomNav{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.navButton{display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:10px 12px;background:linear-gradient(115deg,#206d72,#274f59);border:1px solid var(--line);border-radius:20px;font-size:15px;font-weight:720;box-shadow:var(--shadow)}
+.navIcon{display:grid;place-items:center;color:#bdeee3}
+.navIcon svg{width:21px;height:21px}
+.tools{margin-top:12px}
+.tools summary{padding:9px 15px}
+.tools .actions{margin-bottom:10px}
+#plannerPage{margin-top:4px}
+@media(min-width:600px){.contacts{max-width:480px}.contact{max-height:230px}}
+@media(max-width:380px){.contacts{gap:9px}.contact{border-radius:22px;gap:9px}.contact .avatar{width:45px;height:45px}.navButton{font-size:13px}}
+
+.bottomNav:has(#plannerNav[hidden]){grid-template-columns:1fr}
+#plannerOwner{margin-bottom:5px}
+
+.contacts{grid-template-columns:1fr;gap:12px;max-width:480px}
+.contact{aspect-ratio:auto;min-height:132px;max-height:none;border-radius:25px;flex-direction:row;justify-content:flex-start;text-align:left;gap:18px;padding:18px 22px}
+.contact .avatar{width:58px;height:58px}
+@media(max-width:380px){.contact{min-height:112px;padding:14px 17px;gap:13px}.contact .avatar{width:48px;height:48px}}
+
+/* Glass surfaces */
+.contact,.navButton,.secondary,.day,.iconbtn,.tools summary,.entrybody{
+ background-image:linear-gradient(155deg,rgba(169,244,230,.19),rgba(107,210,204,.05) 42%,rgba(7,42,52,.20));
+ background-color:#195a63;
+ border:1px solid rgba(151,224,216,.48);
+ box-shadow:inset 0 1px 0 rgba(220,255,246,.32),inset 0 -1px 0 rgba(5,35,45,.28),0 5px 13px rgba(5,28,36,.28);
+ backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+}
+.contact{background-image:linear-gradient(155deg,rgba(153,239,224,.24),rgba(75,179,174,.08) 42%,rgba(10,48,59,.19));border-color:rgba(153,228,216,.59);box-shadow:inset 0 1px 0 rgba(227,255,246,.46),inset 0 -1px 0 rgba(9,36,47,.35),0 7px 18px rgba(5,27,36,.30)}
+.contact.partner{background-color:#4d4854;background-image:linear-gradient(150deg,rgba(210,229,222,.18),rgba(163,103,115,.14) 55%,rgba(75,32,46,.22));border-color:rgba(214,176,181,.53)}
+.contact .avatar,.navIcon{color:#d3fff1}
+.contact .avatar{border:1px solid rgba(182,246,231,.28);background:linear-gradient(145deg,#408b87,#236369);box-shadow:inset 0 1px 0 #c5f9e766,0 2px 6px #092c3455}
+.contact.partner .avatar{background:linear-gradient(145deg,#856771,#564651);border-color:#b88b91;color:#ffe4e2}
+.day.active,.add,.primary{background-image:linear-gradient(160deg,#c3f5e7,#8ad8c9 60%,#6ac2b9);border:1px solid #b7f1e3;box-shadow:inset 0 1px 0 #effff8aa,0 4px 12px #082c3655}
+.contact:active,.navButton:active,.secondary:active,.day:active,.add:active{transform:translateY(1px);box-shadow:inset 0 1px 4px #082c3655}
+@media(hover:hover){.contact:hover,.navButton:hover,.secondary:hover,.day:hover,.tools summary:hover{border-color:rgba(200,250,237,.85)}}
+
+.contact strong{font-size:clamp(30px,7.5vw,42px);font-weight:760;line-height:1.12;letter-spacing:-.035em}
+@media(max-width:380px){.contact strong{font-size:28px}}
+
+.contactPhoto,.photoPreview img{width:100%;height:100%;object-fit:cover;border-radius:50%}
+.avatar.hasPhoto svg{display:none}
+.photoControls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:10px 0}
+.photoPreview{width:48px;height:48px;flex:none;display:grid;place-items:center;overflow:hidden;border-radius:50%;background:var(--pale);color:var(--green);border:1px solid var(--line)}
+.photoControls .secondary{min-height:36px;padding:7px 11px;font-size:13px}
+
+.cartoonChoice{display:inline-flex;align-items:center;gap:6px;margin:0;font-size:13px;color:var(--muted);cursor:pointer}
+.cartoonChoice input{width:17px;height:17px;padding:0;accent-color:#91e0d0}
+.mark{overflow:hidden}.mark img{width:100%;height:100%;object-fit:cover;display:block}
+</style>
+</head>
+<body>
+<main>
+<header class="top"><div class="brand"><div class="mark"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-6"/></svg></div><h1>My Day</h1></div></header>
+<div id="mode" class="readonly" hidden>Partner view · Read only <button id="back" class="secondary" style="margin-left:8px">Back to My Day</button></div>
+<section class="contactSection" id="homePage"><div class="contacts">
+<button class="contact" id="me"><span class="avatar"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></svg><img class="contactPhoto" alt="" hidden></span><span><strong id="meLabel">Me</strong></span></button>
+<button class="contact partner" id="partner"><span class="avatar"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20v-2a7 7 0 0 1 14 0v2m0-15a3.5 3.5 0 0 1 0 7m2 3a6 6 0 0 1 4 6"/></svg><img class="contactPhoto" alt="" hidden></span><span><strong id="partnerLabel">Partner</strong></span></button>
+</div></section>
+
+<section class="rule" id="plannerPage" hidden><nav class="week" id="week" aria-label="Days of the week"></nav>
+<div class="heading"><div><div class="eyebrow" id="plannerOwner"></div><h2 id="dayTitle"></h2></div><div class="count" id="count"></div></div>
+<div class="entries" id="entries"></div>
+<button class="add" id="add"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add an entry</button>
+<p class="foot" id="gestureHint">Tap an entry to edit. Swipe left to delete or right to archive.</p>
+
+</section>
+<footer class="bottom">
+<nav class="bottomNav" aria-label="Main options">
+<button class="navButton" id="plannerNav"><span class="navIcon"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-6"/></svg></span><span id="plannerNavLabel">Day planner</span></button>
+<button class="navButton" id="projectsButton"><span class="navIcon"><svg viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></span><span>Projects</span></button>
+</nav>
+<details class="tools"><summary>More <svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+<div class="actions"><button class="secondary" id="settings" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="#15575d"/><circle cx="15" cy="12" r="2" fill="#15575d"/><circle cx="8" cy="17" r="2" fill="#15575d"/></svg>Settings</button><button class="secondary" id="archive"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="5" rx="1"/><path d="M5 9v11h14V9m-10 4h6"/></svg>Archive</button><button class="secondary" id="share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m9 10 6-4m-6 8 6 4"/></svg>Share partner view</button><button class="secondary" id="transfer">PC sync &amp; transfer</button><button class="secondary" id="import">Open partner view</button><button class="secondary" id="replacePartner" hidden>Update partner view</button><input type="file" id="file" accept=".json,application/json" hidden></div>
+<button class="secondary" id="install">Install My Day</button>
+<p class="foot" id="resetHint">The archive clears Sunday night at the start of the new week.</p>
+</details>
+</footer>
+</main>
+<dialog id="editor"><form id="entryForm"><h2 id="editorTitle">Add an entry</h2><label for="time">Time</label><select id="time" required></select><label for="text">What’s happening?</label><textarea id="text" maxlength="500" required placeholder="Enter a note"></textarea><div class="dialogactions" id="editActions" hidden><button type="button" class="secondary" id="editArchive">Archive</button><button type="button" class="secondary" id="editDelete">Delete</button></div><div class="dialogactions"><button type="button" class="secondary" data-close="editor">Cancel</button><button class="primary" type="submit">Save entry</button></div></form></dialog>
+<dialog id="contactPopup"><button id="popupName" class="popupName" title="Click to close"></button><p id="popupPhone" class="popupPhone" hidden></p><div class="dialogactions"><button class="secondary" id="showPhone">Show phone number</button><button class="secondary" id="viewPartner" hidden>View partner day</button><button class="primary" data-close="contactPopup">Close</button></div></dialog>
+<dialog id="projectsDialog"><h2>Projects</h2><div id="projectList"></div><form id="projectForm"><label for="projectName">Project name</label><input id="projectName" maxlength="100" required placeholder="Enter a project name"><div class="dialogactions"><button type="button" class="secondary" id="cancelProjectEdit" hidden>Cancel edit</button><button class="primary" id="saveProject">Add project</button></div></form><div class="dialogactions"><button class="secondary" data-close="projectsDialog">Close</button></div></dialog>
+<dialog id="contactsDialog"><form id="contactForm"><h2>Contact settings</h2><label for="myName">Your name</label><input id="myName" maxlength="60" required><label for="myAvatarMode">Your button image</label><select id="myAvatarMode"><option value="icon">Person icon</option><option value="photo">My photo</option><option value="cartoon">Cartoon without sunnies</option><option value="cartoon-sunnies">Cartoon with sunnies</option></select><div class="photoControls"><span class="photoPreview" id="myPhotoPreview" aria-hidden="true">◉</span><button type="button" class="secondary" id="chooseMyPhoto">Choose from Photos</button><button type="button" class="secondary" id="removeMyPhoto" hidden>Remove</button><div id="myGlassesControls" hidden><label>Glasses height <input type="range" id="myGlassY" min="10" max="75" value="40"></label><label>Glasses width <input type="range" id="myGlassW" min="20" max="90" value="60"></label><label>Glasses left/right <input type="range" id="myGlassX" min="15" max="85" value="50"></label></div><input type="file" id="myPhotoFile" accept="image/*" hidden></div><label for="myPhone">Your phone number</label><input id="myPhone" type="tel" maxlength="40"><label for="partnerName">Partner’s name</label><input id="partnerName" maxlength="60" required><label for="partnerAvatarMode">Partner’s button image</label><select id="partnerAvatarMode"><option value="icon">Person icon</option><option value="photo">Partner’s photo</option><option value="cartoon">Cartoon without sunnies</option><option value="cartoon-sunnies">Cartoon with sunnies</option></select><div class="photoControls"><span class="photoPreview" id="partnerPhotoPreview" aria-hidden="true">◉</span><button type="button" class="secondary" id="choosePartnerPhoto">Choose from Photos</button><button type="button" class="secondary" id="removePartnerPhoto" hidden>Remove</button><div id="partnerGlassesControls" hidden><label>Glasses height <input type="range" id="partnerGlassY" min="10" max="75" value="40"></label><label>Glasses width <input type="range" id="partnerGlassW" min="20" max="90" value="60"></label><label>Glasses left/right <input type="range" id="partnerGlassX" min="15" max="85" value="50"></label></div><input type="file" id="partnerPhotoFile" accept="image/*" hidden></div><label for="partnerPhone">Partner’s phone number</label><input id="partnerPhone" type="tel" maxlength="40"><p class="foot" id="photoStatus" role="status">Photos are saved on this device and included in backups.</p><div class="dialogactions"><button type="button" class="secondary" data-close="contactsDialog">Cancel</button><button class="primary">Save contacts</button></div></form></dialog>
+<dialog id="confirm"><h2>Delete this entry?</h2><p>This permanently removes the entry.</p><div class="dialogactions"><button class="secondary" data-close="confirm">Cancel</button><button class="danger" id="deleteYes">Delete</button></div></dialog>
+<dialog id="transferDialog"><h2>PC sync &amp; transfer</h2><p>Link a file in your cloud-drive folder for automatic desktop updates, or transfer a backup manually.</p>
+<div id="syncControls"><div class="dialogactions" style="justify-content:flex-start;flex-wrap:wrap"><button class="secondary" id="linkExisting">Link existing file</button><button class="secondary" id="linkNew">Create sync file</button><button class="secondary" id="unlink" hidden>Unlink file</button></div><p class="foot" id="syncStatus" role="status">No sync file linked.</p></div><p class="foot">The backup includes names, phone numbers, entries and the archive. Keep it somewhere private.</p><div class="dialogactions" style="justify-content:flex-start;flex-wrap:wrap"><button class="primary" id="exportBackup">Export backup</button><button class="secondary" id="restoreBackup">Import backup</button></div><input type="file" id="backupFile" accept=".json,application/json" hidden><div class="dialogactions"><button class="secondary" data-close="transferDialog">Close</button></div></dialog>
+<dialog id="syncConflict"><h2>Choose a version</h2><p>The sync file and this device have different changes. Choose which version to keep.</p><div class="dialogactions" style="flex-wrap:wrap"><button class="secondary" id="syncKeepLocal">Keep this device</button><button class="primary" id="syncUseFile">Use sync file</button><button class="secondary" data-close="syncConflict">Later</button></div></dialog>
+<dialog id="restoreDialog"><h2>Restore backup?</h2><p>This replaces the planner currently saved on this device. Export a backup first if you want to keep it.</p><div class="dialogactions"><button class="secondary" data-close="restoreDialog">Cancel</button><button class="danger" id="restoreYes">Replace planner</button></div></dialog>
+<dialog id="installDialog"><h2>Install My Day</h2><p>On iPhone or iPad, open this app in Safari, tap Share, then Add to Home Screen.</p><p>On Android or desktop, use the browser menu and choose Install app or Add to Home screen.</p><p class="foot">Installation is available when My Day is served from a hosted web address or localhost.</p><div class="dialogactions"><button class="primary" data-close="installDialog">Done</button></div></dialog>
+<dialog id="archiveDialog"><h2>Archive</h2><div id="archiveList"></div><div class="dialogactions"><button class="secondary" data-close="archiveDialog">Close</button></div></dialog>
+<div id="toast" class="toast" role="status" hidden></div>
+<script>
+const $=id=>document.getElementById(id);
+const names=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+const short=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+function weekKey(d=new Date()){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-(x.getDay()+6)%7);return [x.getFullYear(),String(x.getMonth()+1).padStart(2,'0'),String(x.getDate()).padStart(2,'0')].join('-')}
+function dayDate(i){const [y,m,d]=weekKey().split('-').map(Number);return new Date(y,m-1,d+i)}
+function today(){return (new Date().getDay()+6)%7}
+let key='my-day-sync-preview-v1';
+let syncHandle=null,syncBase=null,syncBusy=false,syncCandidate=null,syncTimer;
+try{syncBase=localStorage.getItem(key+'-file-base')}catch(e){}
+function setSyncBase(raw){syncBase=raw;try{if(raw===null)localStorage.removeItem(key+'-file-base');else localStorage.setItem(key+'-file-base',raw)}catch(e){}}
+let state={contacts:{me:{name:'Me',phone:''},partner:{name:'Partner',phone:''}},week:weekKey(),days:Array.from({length:7},()=>[]),archive:[],projects:[]};
+try{const saved=JSON.parse(localStorage.getItem(key));if(saved&&saved.contacts&&Array.isArray(saved.days)&&saved.days.length===7&&Array.isArray(saved.archive))state=saved}catch(e){}
+if(!Array.isArray(state.projects))state.projects=[];
+function save(){if(!view)try{localStorage.setItem(key,JSON.stringify(state));scheduleSync();window.dispatchEvent(new Event('my-day-local-change'))}catch(e){toast('Storage unavailable on this device.')}}
+let view=null,selected=today(),editing=null,pending=null,toastTimer,plannerOpen=false,emptyPartnerView=false;
+let partnerCopy=null;try{partnerCopy=JSON.parse(localStorage.getItem('my-day-preview-partner-copy'))}catch(e){}
+function rollover(){if(state.week!==weekKey()){state.week=weekKey();state.archive=[];save()}}
+rollover();
+function toast(s){$('toast').textContent=s;$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,3000)}
+const current=()=>view||state;
+function validPhoto(value){return typeof value==='string'&&value.length<180000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(value)}
+const cartoonCache=new Map();
+function cartoonPhoto(photo){
+ if(cartoonCache.has(photo))return cartoonCache.get(photo);
+ const result=(async()=>{
+  const image=new Image();image.src=photo;await image.decode();
+  const size=160,small=document.createElement('canvas');small.width=small.height=size;
+  const ctx=small.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0,size,size);
+  const pixels=ctx.getImageData(0,0,size,size),src=new Uint8ClampedArray(pixels.data),out=pixels.data;
+  const clamp=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+  const at=(x,y)=>4*(clamp(y,0,size-1)*size+clamp(x,0,size-1));
+  const light=i=>src[i]*.3+src[i+1]*.59+src[i+2]*.11;
+  // Smooth similar colours while preserving boundaries.
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   const i=at(x,y),rgb=[0,0,0];let total=0;
+   for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){
+    const j=at(x+dx,y+dy),diff=(src[i]-src[j])**2+(src[i+1]-src[j+1])**2+(src[i+2]-src[j+2])**2;
+    const weight=Math.exp(-(dx*dx+dy*dy)/5-diff/2400);total+=weight;
+    for(let k=0;k<3;k++)rgb[k]+=src[j+k]*weight;
+   }
+   for(let k=0;k<3;k++)out[i+k]=rgb[k]/total;
+  }
+  const smooth=new Uint8ClampedArray(out);
+  const lum=(x,y)=>{const j=at(x,y);return smooth[j]*.3+smooth[j+1]*.59+smooth[j+2]*.11};
+  for(let y=0;y<size;y++)for(let x=0;x<size;x++){
+   const i=at(x,y);
+   const gx=lum(x+1,y-1)+2*lum(x+1,y)+lum(x+1,y+1)-lum(x-1,y-1)-2*lum(x-1,y)-lum(x-1,y+1);
+   const gy=lum(x-1,y+1)+2*lum(x,y+1)+lum(x+1,y+1)-lum(x-1,y-1)-2*lum(x,y-1)-lum(x+1,y-1);
+   const edge=clamp((Math.hypot(gx,gy)-65)/125,0,1);
+   const l=lum(x,y);
+   for(let k=0;k<3;k++){
+    const saturated=clamp(l+(smooth[i+k]-l)*1.32,0,255);
+    const colour=clamp(Math.round(saturated/32)*32,0,255);
+    out[i+k]=colour*(1-.68*edge)+12*.68*edge;
+   }
+  }
+  ctx.putImageData(pixels,0,0);const large=document.createElement('canvas');large.width=large.height=256;
+  const paint=large.getContext('2d');paint.imageSmoothingEnabled=true;paint.drawImage(small,0,0,256,256);
+  return large.toDataURL('image/jpeg',.88);
+ })().catch(()=>photo);
+ if(cartoonCache.size>8)cartoonCache.clear();cartoonCache.set(photo,result);return result;
+}
+const defaultGlasses=()=>({x:50,y:40,w:60});
+function glassPosition(value){
+ const d=defaultGlasses();for(const [k,min,max] of [['x',15,85],['y',10,75],['w',20,90]])if(Number.isFinite(value?.[k]))d[k]=Math.max(min,Math.min(max,value[k]));return d;
+}
+async function styledPhoto(photo,mode,position){
+ if(mode==='photo')return photo;
+ const base=await cartoonPhoto(photo);
+ if(mode!=='cartoon-sunnies')return base;
+ const image=new Image();image.src=base;await image.decode();
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=256;
+ const c=canvas.getContext('2d');c.drawImage(image,0,0,256,256);
+ const p=glassPosition(position),w=256*p.w/100;
+ c.save();c.translate(256*p.x/100-w/2,256*p.y/100);c.scale(w/100,w/100);
+ c.fillStyle='#171e27';c.strokeStyle='#10151c';c.lineWidth=2;
+ for(const x of [0,54]){
+  c.beginPath();c.moveTo(x+2,0);c.quadraticCurveTo(x+23,-5,x+44,1);c.lineTo(x+41,17);c.quadraticCurveTo(x+23,25,x+6,17);c.closePath();c.fill();c.stroke();
+  c.strokeStyle='#70818c';c.lineWidth=1.5;c.beginPath();c.moveTo(x+8,4);c.lineTo(x+20,2);c.stroke();c.strokeStyle='#10151c';c.lineWidth=2;
+ }
+ c.beginPath();c.moveTo(44,3);c.quadraticCurveTo(49,-1,56,3);c.stroke();c.restore();
+ return canvas.toDataURL('image/jpeg',.9);
+}
+function renderContactPhoto(id,contact){
+ const avatar=$(id).querySelector('.avatar'),img=avatar.querySelector('img'),photo=contact.photo,mode=contact.avatarMode;
+ const has=mode!=='icon'&&validPhoto(photo);
+ avatar.classList.toggle('hasPhoto',has);img.hidden=!has;
+ const token=String((Number(img.dataset.render)||0)+1);img.dataset.render=token;
+ if(has){img.src=photo;styledPhoto(photo,mode==='photo'&&contact.photoStyle==='cartoon'?'cartoon':mode,contact.glasses).then(result=>{if(img.dataset.render===token)img.src=result}).catch(()=>{})}
+ else img.removeAttribute('src');
+}
+function render(){
+ const data=current(),ro=!!view;
+ $('homePage').hidden=plannerOpen;$('plannerPage').hidden=!plannerOpen;
+ $('plannerNav').hidden=!plannerOpen;$('plannerNavLabel').textContent='Home';
+ $('plannerOwner').textContent=data.contacts.me.name;
+ $('plannerNav').setAttribute('aria-label',plannerOpen?'Back to home':'Open day planner');
+ $('transfer').hidden=ro;$('mode').hidden=!ro;$('settings').hidden=ro;$('add').hidden=ro;$('share').hidden=ro;$('gestureHint').hidden=ro;$('import').textContent=ro?'Open another view':partnerCopy?'View saved partner day':'Open partner view';
+ $('replacePartner').hidden=ro||!partnerCopy;
+ renderContactPhoto('me',data.contacts.me);renderContactPhoto('partner',data.contacts.partner);
+ $('meLabel').textContent=data.contacts.me.name||'Me';$('partnerLabel').textContent=data.contacts.partner.name||'Partner';
+ $('partner').setAttribute('aria-label',data.contacts.partner.name+', partner, read only');
+ $('week').replaceChildren();
+ names.forEach((n,i)=>{const b=document.createElement('button');b.className='day'+(i===selected?' active':'');b.setAttribute('aria-label',n);b.setAttribute('aria-pressed',i===selected);const label=document.createElement('span');label.textContent=short[i];b.append(label);b.onclick=()=>{selected=i;render()};$('week').append(b)});
+ $('dayTitle').textContent=names[selected];
+ const list=data.days[selected];$('count').textContent=list.length+' / 12 entries';$('entries').replaceChildren();
+ if(!list.length){const e=document.createElement('div');e.className='empty';e.textContent=emptyPartnerView&&ro?'No partner planner loaded yet. Use More to open a shared view.':'Nothing planned for this day yet.';$('entries').append(e)}
+ list.forEach(item=>makeEntry(item,ro));
+ $('add').disabled=list.length>=12;
+}
+function makeEntry(item,ro){
+ const wrap=document.createElement('div');wrap.className='entry';
+ const b=document.createElement('button');b.className='entrybody';b.setAttribute('aria-label',item.time+' '+item.text+(ro?'':' Edit entry'));
+ const time=document.createElement('span');time.className='timepart';time.innerHTML='<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';time.append(document.createTextNode(item.time));
+ const text=document.createElement('span');text.className='textpart';text.textContent=item.text;
+ b.append(time,text);if(!ro){const grip=document.createElement('span');grip.className='grip';grip.innerHTML='<svg viewBox="0 0 24 24"><path d="M9 6h.1M15 6h.1M9 12h.1M15 12h.1M9 18h.1M15 18h.1" stroke-width="3"/></svg>';b.append(grip);
+ let start=null,dx=0,swiped=false;
+ b.addEventListener('pointerdown',e=>{start=e.clientX;dx=0;swiped=false});
+ b.addEventListener('pointermove',e=>{if(start===null)return;dx=e.clientX-start;if(Math.abs(dx)>12){swiped=true;if(!b.hasPointerCapture(e.pointerId))b.setPointerCapture(e.pointerId);b.style.transform='translateX('+Math.max(-110,Math.min(110,dx))+'px)'}});
+ const end=e=>{if(start===null)return;start=null;b.style.transform='';if(swiped&&Math.abs(dx)>65){if(dx<0){pending=item.id;$('confirm').showModal()}else{state.days[selected]=state.days[selected].filter(v=>v.id!==item.id);state.archive.push({...item,day:selected});save();render();toast('Moved to archive')}}};
+ b.addEventListener('pointerup',end);b.addEventListener('pointercancel',()=>{start=null;b.style.transform='';swiped=false});
+ b.onclick=()=>{if(swiped){swiped=false;return}openEditor(item)};
+ }else b.disabled=true;
+ wrap.append(b);$('entries').append(wrap);
+}
+for(let h=8;h<=17;h++)for(let m=0;m<60;m+=15){if(h===17&&m>0)break;const o=document.createElement('option');o.value=String(h).padStart(2,'0')+':'+String(m).padStart(2,'0');o.textContent=o.value;$('time').append(o)}
+function openEditor(item){if(view)return;editing=item?.id??null;$('editActions').hidden=!item;$('editorTitle').textContent=item?'Edit entry':'Add an entry';$('time').value=item?.time||'08:00';$('text').value=item?.text||'';$('editor').showModal()}
+$('add').onclick=()=>{if(state.days[selected].length<12)openEditor()};
+$('entryForm').onsubmit=e=>{e.preventDefault();const text=$('text').value.trim();if(!text){$('text').focus();return}const list=state.days[selected];if(editing){const item=list.find(v=>v.id===editing);if(item)Object.assign(item,{time:$('time').value,text})}else if(list.length<12)list.push({id:crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random(),time:$('time').value,text});list.sort((a,b)=>a.time.localeCompare(b.time));save();$('editor').close();render()};
+$('editArchive').onclick=()=>{const item=state.days[selected].find(v=>v.id===editing);if(!item)return;state.days[selected]=state.days[selected].filter(v=>v.id!==editing);state.archive.push({...item,day:selected});$('editor').close();save();render();toast('Moved to archive')};
+$('editDelete').onclick=()=>{pending=editing;$('editor').close();$('confirm').showModal()};
+$('deleteYes').onclick=()=>{state.days[selected]=state.days[selected].filter(v=>v.id!==pending);pending=null;save();$('confirm').close();render();toast('Entry deleted')};
+let projectEditing=null;
+function resetProjectForm(){projectEditing=null;$('projectName').value='';$('saveProject').textContent='Add project';$('cancelProjectEdit').hidden=true}
+function renderProjects(){
+ const list=$('projectList'),projects=current().projects||[];list.replaceChildren();
+ if(!projects.length){const empty=document.createElement('p');empty.className='foot';empty.textContent='No projects yet.';list.append(empty)}
+ projects.forEach((name,index)=>{
+  const row=document.createElement('div');row.className='projectRow';const label=document.createElement('span');label.textContent=name;row.append(label);
+  if(!view){
+   const edit=document.createElement('button');edit.className='secondary';edit.textContent='Edit';edit.onclick=()=>{projectEditing=index;$('projectName').value=name;$('saveProject').textContent='Save project';$('cancelProjectEdit').hidden=false;$('projectName').focus()};
+   const remove=document.createElement('button');remove.className='secondary';remove.textContent='Delete';remove.onclick=()=>{if(!window.confirm('Permanently delete this project?'))return;state.projects.splice(index,1);resetProjectForm();save();renderProjects()};
+   row.append(edit,remove);
+  }
+  list.append(row);
+ });
+ $('projectForm').hidden=!!view;
+}
+$('plannerNav').onclick=()=>{view=null;emptyPartnerView=false;plannerOpen=false;selected=today();document.querySelector('.tools').open=false;rollover();render();window.scrollTo(0,0)};
+$('projectsButton').onclick=()=>{resetProjectForm();renderProjects();$('projectsDialog').showModal()};
+$('cancelProjectEdit').onclick=resetProjectForm;
+$('projectForm').onsubmit=e=>{e.preventDefault();if(view)return;const name=$('projectName').value.trim();if(!name)return;if(!Array.isArray(state.projects))state.projects=[];if(projectEditing===null)state.projects.push(name);else state.projects[projectEditing]=name;resetProjectForm();save();renderProjects()};
+let photoDraft={me:'',partner:''},avatarModes={me:'icon',partner:'icon'},glasses={me:defaultGlasses(),partner:defaultGlasses()};
+function updatePhotoPreview(id){
+ const prefix=id==='me'?'my':'partner',remove=id==='me'?'removeMyPhoto':'removePartnerPhoto',choose=id==='me'?'chooseMyPhoto':'choosePartnerPhoto';
+ const box=$(prefix+'PhotoPreview'),mode=avatarModes[id],photo=photoDraft[id],has=mode!=='icon'&&validPhoto(photo);
+ box.replaceChildren();$(prefix+'GlassesControls').hidden=mode!=='cartoon-sunnies';
+ $(choose).hidden=mode==='icon';$(remove).hidden=!validPhoto(photo);
+ for(const [suffix,k] of [['GlassX','x'],['GlassY','y'],['GlassW','w']])$(prefix+suffix).value=glasses[id][k];
+ if(has){
+  const img=document.createElement('img');img.src=photo;img.alt='';box.append(img);
+  const pos={...glasses[id]};styledPhoto(photo,mode,pos).then(result=>{if(img.isConnected)img.src=result}).catch(()=>{});
+ }else box.textContent='◉';
+}
+for(const [id,prefix] of [['me','my'],['partner','partner']]){
+ $(prefix+'AvatarMode').onchange=()=>{avatarModes[id]=$(prefix+'AvatarMode').value;updatePhotoPreview(id)};
+ for(const [suffix,k] of [['GlassX','x'],['GlassY','y'],['GlassW','w']]){
+  $(prefix+suffix).oninput=()=>{glasses[id][k]=Number($(prefix+suffix).value);updatePhotoPreview(id)};
+ }
+}
+async function preparePhoto(file){
+ const url=URL.createObjectURL(file);
+ try{
+  const image=new Image();image.src=url;await image.decode();
+  const side=Math.min(image.naturalWidth,image.naturalHeight);if(!side)throw Error();
+  const canvas=document.createElement('canvas');canvas.width=256;canvas.height=256;
+  canvas.getContext('2d').drawImage(image,(image.naturalWidth-side)/2,(image.naturalHeight-side)/2,side,side,0,0,256,256);
+  return canvas.toDataURL('image/jpeg',.8);
+ }finally{URL.revokeObjectURL(url)}
+}
+for(const [id,prefix,choose,remove] of [['me','my','chooseMyPhoto','removeMyPhoto'],['partner','partner','choosePartnerPhoto','removePartnerPhoto']]){
+ $(choose).onclick=()=>$(prefix+'PhotoFile').click();
+ $(remove).onclick=()=>{photoDraft[id]='';updatePhotoPreview(id)};
+ $(prefix+'PhotoFile').onchange=async()=>{
+  const input=$(prefix+'PhotoFile'),file=input.files[0];if(!file)return;
+  try{const photo=await preparePhoto(file);if($('contactsDialog').open){photoDraft[id]=photo;avatarModes[id]='photo';$(prefix+'AvatarMode').value='photo';updatePhotoPreview(id);$('photoStatus').textContent='Photo ready. Save contacts to keep it.'}}
+  catch(e){$('photoStatus').textContent='Could not open that photo. Try another image.'}
+  finally{input.value=''}
+ };
+}
+$('settings').onclick=()=>{
+ const c=state.contacts;$('myName').value=c.me.name;$('myPhone').value=c.me.phone;$('partnerName').value=c.partner.name;$('partnerPhone').value=c.partner.phone;
+ photoDraft={me:validPhoto(c.me.photo)?c.me.photo:'',partner:validPhoto(c.partner.photo)?c.partner.photo:''};
+ glasses={me:glassPosition(c.me.glasses),partner:glassPosition(c.partner.glasses)};
+ const mode=contact=>!validPhoto(contact.photo)?'icon':['cartoon','cartoon-sunnies','photo','icon'].includes(contact.avatarMode)?(contact.avatarMode==='photo'&&contact.photoStyle==='cartoon'?'cartoon':contact.avatarMode):'photo';
+ avatarModes={me:mode(c.me),partner:mode(c.partner)};
+ $('myAvatarMode').value=avatarModes.me;$('partnerAvatarMode').value=avatarModes.partner;
+ updatePhotoPreview('me');updatePhotoPreview('partner');$('photoStatus').textContent='Photos are saved on this device and included in backups.';
+ $('contactsDialog').showModal()
+};
+$('contactForm').onsubmit=e=>{
+ e.preventDefault();if(!$('myName').value.trim()||!$('partnerName').value.trim())return;
+ state.contacts={me:{name:$('myName').value.trim(),phone:$('myPhone').value.trim(),avatarMode:avatarModes.me,photo:photoDraft.me,glasses:glasses.me},partner:{name:$('partnerName').value.trim(),phone:$('partnerPhone').value.trim(),avatarMode:avatarModes.partner,photo:photoDraft.partner,glasses:glasses.partner}};
+ save();$('contactsDialog').close();render()
+};
+let popupContact=null;
+function openContact(id,withPhone){
+ popupContact=id;const c=current().contacts[id];$('popupName').textContent=c.name;
+ $('popupPhone').textContent=c.phone||'No phone number set';
+ $('popupPhone').hidden=!withPhone;$('showPhone').hidden=withPhone;
+ $('viewPartner').hidden=id!=='partner'||!!view;
+ if(!$('contactPopup').open)$('contactPopup').showModal();
+}
+$('popupName').onclick=()=>$('contactPopup').close();
+$('showPhone').onclick=()=>{$('popupPhone').hidden=false;$('showPhone').hidden=true};
+$('contactPopup').addEventListener('click',e=>{if(e.target===$('contactPopup')){const r=$('contactPopup').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('contactPopup').close()}});
+function openPlanner(id){
+ emptyPartnerView=false;
+ if(id==='me'){view=null;rollover()}
+ else if(partnerCopy){view=partnerCopy}
+ else{
+  emptyPartnerView=true;
+  view={contacts:{me:state.contacts.partner,partner:state.contacts.me},week:weekKey(),days:Array.from({length:7},()=>[]),archive:[],projects:[]};
+ }
+ plannerOpen=true;selected=today();document.querySelector('.tools').open=false;render();window.scrollTo(0,0);
+}
+$('viewPartner').onclick=()=>{$('contactPopup').close();openPlanner('partner')};
+function contactButton(id){
+ let timer,held=false;const b=$(id);
+ b.onpointerdown=()=>{held=false;timer=setTimeout(()=>{held=true;openContact(id,true)},550)};
+ for(const ev of ['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>clearTimeout(timer));
+ b.oncontextmenu=e=>e.preventDefault();
+ b.onclick=()=>{if(held){held=false;return}openPlanner(id)};
+}
+contactButton('me');contactButton('partner');
+$('archive').onclick=()=>{const list=$('archiveList');list.replaceChildren();const a=current().archive;if(!a.length)list.textContent='No archived entries this week.';a.forEach(item=>{const row=document.createElement('div');row.className='archiveitem';const meta=document.createElement('small');meta.textContent=names[item.day]+' · '+item.time;row.append(meta,document.createTextNode(item.text));list.append(row)});$('archiveDialog').showModal()};
+document.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>$(b.dataset.close).close());
+$('share').onclick=async()=>{const data={format:'my-day-partner-v1',week:state.week,contacts:{me:{name:state.contacts.me.name,phone:state.contacts.me.phone,avatarMode:state.contacts.me.avatarMode,photo:state.contacts.me.photo,photoStyle:state.contacts.me.photoStyle,glasses:state.contacts.me.glasses},partner:{name:state.contacts.partner.name,phone:state.contacts.partner.phone,avatarMode:state.contacts.partner.avatarMode,photo:state.contacts.partner.photo,photoStyle:state.contacts.partner.photoStyle,glasses:state.contacts.partner.glasses}},days:state.days,archive:state.archive,projects:state.projects};const file=new File([JSON.stringify(data,null,2)],'my-day-partner-'+state.week+'.json',{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'My Day partner view'});return}catch(e){if(e.name==='AbortError')return}}const url=URL.createObjectURL(file);const a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);toast('Partner view downloaded')};
+$('back').onclick=()=>{view=null;emptyPartnerView=false;plannerOpen=false;selected=today();rollover();render()};
+$('import').onclick=()=>{if(!view&&partnerCopy){view=partnerCopy;emptyPartnerView=false;plannerOpen=true;selected=today();render()}else $('file').click()};
+$('replacePartner').onclick=()=>$('file').click();
+$('file').onchange=async()=>{const f=$('file').files[0];if(!f)return;try{const v=JSON.parse(await f.text());const validContact=c=>c&&typeof c.name==='string'&&typeof c.phone==='string';const validItem=i=>i&&typeof i.time==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(i.time)&&typeof i.text==='string';if(v.format!=='my-day-partner-v1'||!/^\d{4}-\d{2}-\d{2}$/.test(v.week)||!validContact(v.contacts?.me)||!validContact(v.contacts?.partner)||!Array.isArray(v.days)||v.days.length!==7||!v.days.every(d=>Array.isArray(d)&&d.length<=12&&d.every(validItem))||!Array.isArray(v.archive)||!v.archive.every(i=>validItem(i)&&Number.isInteger(i.day)&&i.day>=0&&i.day<7))throw Error();if(v.projects!==undefined&&(!Array.isArray(v.projects)||!v.projects.every(n=>typeof n==='string'&&n.length<=100)))throw Error();view=v;emptyPartnerView=false;plannerOpen=true;partnerCopy=v;try{localStorage.setItem('my-day-preview-partner-copy',JSON.stringify(v))}catch(e){}selected=today();render();toast('Opened read-only partner view')}catch(e){toast('Could not open this partner view.')}finally{$('file').value=''}};
+setInterval(()=>{if(!view&&state.week!==weekKey()){rollover();selected=today();render();toast('A new week has started')}},30000);
+window.addEventListener('focus',()=>{if(!view&&state.week!==weekKey()){rollover();selected=today();render()}});
+// Optional desktop file synchronization. A cloud-drive application can mirror the linked file.
+
+const pickerTypes=[{description:'My Day JSON',accept:{'application/json':['.json']}}];
+function syncStatus(message){$('syncStatus').textContent=message}
+function packPlanner(){return JSON.stringify({format:'my-day-backup-v1',planner:state})}
+function readPlanner(raw){
+ const b=JSON.parse(raw),p=b.planner;
+ const contact=c=>c&&typeof c.name==='string'&&c.name.length<=60&&typeof c.phone==='string'&&c.phone.length<=40;
+ const item=i=>i&&typeof i.id==='string'&&typeof i.time==='string'&&/^(0[89]|1[0-6]):(00|15|30|45)$|^17:00$/.test(i.time)&&typeof i.text==='string'&&i.text.length<=500;
+ if(b.format!=='my-day-backup-v1'||!p||typeof p.week!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(p.week)||!contact(p.contacts?.me)||!contact(p.contacts?.partner)||!Array.isArray(p.days)||p.days.length!==7||!p.days.every(d=>Array.isArray(d)&&d.length<=12&&d.every(item))||!Array.isArray(p.archive)||!p.archive.every(i=>item(i)&&Number.isInteger(i.day)&&i.day>=0&&i.day<7))throw Error('Invalid planner');
+ if(p.projects!==undefined&&(!Array.isArray(p.projects)||!p.projects.every(n=>typeof n==='string'&&n.length<=100)))throw Error('Invalid projects');
+ if(!p.projects)p.projects=[];
+ return p;
+}
+function handleStore(mode,handle){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('my-day-preview-file-link',1);
+  req.onupgradeneeded=()=>req.result.createObjectStore('links');
+  req.onerror=()=>reject(req.error);
+  req.onsuccess=()=>{const db=req.result,tx=db.transaction('links',mode==='get'?'readonly':'readwrite'),store=tx.objectStore('links');let op;
+   if(mode==='get')op=store.get(key);else if(mode==='put')op=store.put(handle,key);else op=store.delete(key);
+   tx.oncomplete=()=>{const result=op.result;db.close();resolve(result)};tx.onerror=()=>{db.close();reject(tx.error)};
+  };
+ });
+}
+function scheduleSync(){clearTimeout(syncTimer);syncTimer=setTimeout(()=>syncFile(),500)}
+async function writeSync(raw){const stream=await syncHandle.createWritable();await stream.write(raw);await stream.close();setSyncBase(raw);syncStatus('Linked: '+syncHandle.name+' · Up to date')}
+async function syncFile(){
+ if(!syncHandle||syncBusy||view)return;
+ syncBusy=true;
+ try{
+  if(await syncHandle.queryPermission({mode:'readwrite'})!=='granted'){syncStatus('File access needs to be resumed. Link the file again.');return}
+  const file=await syncHandle.getFile(),raw=await file.text(),local=packPlanner();
+  if(raw===local){setSyncBase(raw);syncStatus('Linked: '+syncHandle.name+' · Up to date');return}
+  if(raw===syncBase){await writeSync(local);return}
+  const incoming=readPlanner(raw);
+  if(local===syncBase){state=incoming;setSyncBase(raw);rollover();save();render();syncStatus('Linked: '+syncHandle.name+' · Updated from file');return}
+  syncCandidate={raw,planner:incoming};syncStatus('Changes differ. Choose a version in PC sync & transfer.');
+  if(!$('syncConflict').open&&!document.querySelector('dialog[open]'))$('syncConflict').showModal();
+ }catch(e){syncStatus('Could not sync the file. Link it again or check your cloud drive.')}
+ finally{syncBusy=false}
+}
+async function linkFile(create){
+ try{
+  const handle=create?await window.showSaveFilePicker({suggestedName:'my-day-sync.json',types:pickerTypes}):(await window.showOpenFilePicker({types:pickerTypes,multiple:false}))[0];
+  let raw='';
+  if(!create){raw=await (await handle.getFile()).text();readPlanner(raw)}
+  syncHandle=handle;setSyncBase(create?null:raw);syncCandidate=null;
+  try{await handleStore('put',handle)}catch(e){}
+  $('unlink').hidden=false;
+  if(create)await writeSync(packPlanner());else{
+   if(raw!==packPlanner()){syncCandidate={raw,planner:readPlanner(raw)};$('syncConflict').showModal()}
+   else syncStatus('Linked: '+handle.name+' · Up to date');
+  }
+ }catch(e){if(e.name!=='AbortError')syncStatus('Could not link that file. Choose a My Day backup or sync file.')}
+}
+$('linkExisting').onclick=()=>linkFile(false);$('linkNew').onclick=()=>linkFile(true);
+$('unlink').onclick=async()=>{syncHandle=null;setSyncBase(null);syncCandidate=null;try{await handleStore('delete')}catch(e){}$('unlink').hidden=true;syncStatus('No sync file linked.')};
+$('syncKeepLocal').onclick=async()=>{try{await writeSync(packPlanner());syncCandidate=null;$('syncConflict').close()}catch(e){syncStatus('Could not write the sync file.')}};
+$('syncUseFile').onclick=()=>{if(!syncCandidate)return;state=syncCandidate.planner;setSyncBase(syncCandidate.raw);syncCandidate=null;rollover();save();render();selected=today();$('syncConflict').close();$('transferDialog').close();syncStatus('Linked: '+syncHandle.name+' · Updated from file');render()};
+if(!window.showOpenFilePicker||!window.showSaveFilePicker){$('linkExisting').hidden=true;$('linkNew').hidden=true;syncStatus('Automatic file sync is unavailable in this browser. Use backup transfer below.')}
+else if('indexedDB' in window){handleStore('get').then(h=>{if(h){syncHandle=h;$('unlink').hidden=false;syncStatus('Linked: '+h.name+' · Checking file');syncFile()}}).catch(()=>{})}
+setInterval(()=>syncFile(),10000);window.addEventListener('focus',()=>syncFile());
+let stagedBackup=null;
+$('transfer').onclick=()=>$('transferDialog').showModal();
+$('exportBackup').onclick=async()=>{
+ const data={format:'my-day-backup-v1',planner:state};
+ const file=new File([JSON.stringify(data,null,2)],'my-day-backup-'+weekKey()+'.json',{type:'application/json'});
+ if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:'My Day backup'});return}catch(e){if(e.name==='AbortError')return}}
+ const url=URL.createObjectURL(file);const a=document.createElement('a');a.href=url;a.download=file.name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+$('restoreBackup').onclick=()=>$('backupFile').click();
+$('backupFile').onchange=async()=>{
+ const f=$('backupFile').files[0];if(!f)return;
+ try{
+  if(f.size>2000000)throw Error();
+  const p=readPlanner(await f.text());
+  stagedBackup=p;$('transferDialog').close();$('restoreDialog').showModal();
+ }catch(e){$('transferDialog').close();toast('Could not read this My Day backup.')}
+ finally{$('backupFile').value=''}
+};
+$('restoreYes').onclick=()=>{
+ if(!stagedBackup)return;
+ state=stagedBackup;if(!Array.isArray(state.projects))state.projects=[];stagedBackup=null;rollover();save();selected=today();$('restoreDialog').close();render();toast('Backup restored');
+};
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e});
+$('install').onclick=async()=>{if(installPrompt){await installPrompt.prompt();installPrompt=null}else $('installDialog').showModal()};
+window.addEventListener('appinstalled',()=>{installPrompt=null;$('install').hidden=true;toast('My Day installed')});
+if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone)$('install').hidden=true;
+if('serviceWorker' in navigator&&location.protocol!=='file:')window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+window.myDayBridge={
+ selectUser:(userId,adopt)=>{
+  if(syncBusy) throw Error('File sync is in progress. Try again shortly.');
+  syncHandle=null;syncCandidate=null;$('unlink').hidden=true;
+  if(!userId){
+   key='my-day-sync-preview-v1';
+   const raw=localStorage.getItem(key);
+   state=raw&&!localStorage.getItem('my-day-sync-preview-claimed')?JSON.parse(raw):
+     {contacts:{me:{name:'Me',phone:''},partner:{name:'Partner',phone:''}},week:weekKey(),days:Array.from({length:7},()=>[]),archive:[],projects:[]};
+   syncBase=null;view=null;emptyPartnerView=false;render();return;
+  }
+  const next='my-day-sync-preview-v1:'+userId;
+  if(key===next)return;
+  const saved=localStorage.getItem(next);
+  if(saved) state=JSON.parse(saved);
+  else if(!localStorage.getItem('my-day-sync-preview-claimed')&&adopt){
+    localStorage.setItem('my-day-sync-preview-claimed',userId);
+  } else state={contacts:{me:{name:'Me',phone:''},partner:{name:'Partner',phone:''}},week:weekKey(),days:Array.from({length:7},()=>[]),archive:[],projects:[]};
+  key=next; view=null;emptyPartnerView=false;localStorage.setItem(key,JSON.stringify(state));
+  if(adopt&&localStorage.getItem('my-day-sync-preview-claimed')===userId) localStorage.removeItem('my-day-sync-preview-v1');
+  syncBase=localStorage.getItem(key+'-file-base');syncStatus('No sync file linked.');render();
+  if('indexedDB' in window) handleStore('get').then(h=>{
+   if(h&&key===next&&!syncHandle){syncHandle=h;$('unlink').hidden=false;syncFile()}
+  }).catch(()=>{});
+ },
+ read:()=>JSON.parse(JSON.stringify(state)),
+ canApply:()=>!view&&!document.querySelector('dialog[open]'),
+ write:planner=>{state=planner;save();render()}
+};
+render();
+</script>
+<script type="module" src="../src/browser.mjs"></script>
+</body>
+</html>
